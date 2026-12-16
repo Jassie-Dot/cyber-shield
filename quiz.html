@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Quiz Studio &amp; Scam Simulator — CYBER SHIELD</title>
+  <meta name="description" content="Test your cybersecurity instincts with Groq AI-generated adaptive quizzes, an AI Cyber Tutor, and an interactive Phishing &amp; Scam Simulator.">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <nav class="nav" aria-label="Primary Navigation">
+      <a href="index.html" class="logo">
+        <span class="logo-mark" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>
+        </span>
+        <span class="logo-text">CYBER <span>SHIELD</span></span>
+      </a>
+
+      <ul class="nav-links" id="primary-nav">
+        <li><a href="index.html">Home</a></li>
+        <li><a href="about.html">About</a></li>
+        <li><a href="threats.html">Threats</a></li>
+        <li><a href="toolkit.html">Toolkit</a></li>
+        <li><a href="quiz.html">AI Quiz Studio</a></li>
+        <li><a href="flashcards.html">Flashcards</a></li>
+        <li><a href="report.html">Report</a></li>
+      </ul>
+
+      <div class="nav-actions">
+        <a href="report.html" class="nav-emergency">1930 Helpline</a>
+        <button type="button" id="theme-toggle" class="theme-toggle" aria-label="Toggle color theme"></button>
+        <button class="nav-toggle" type="button" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="primary-nav">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/>
+          </svg>
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <main>
+    <section class="page-hero">
+      <div class="container page-hero-split">
+        <div>
+          <div class="eyebrow">Groq-Powered Interactive Assessment</div>
+          <h1>AI Quiz Studio &amp; <span class="serif-italic">Scam Simulator</span></h1>
+          <p>
+            Generate custom cybersecurity quizzes via Groq LLMs, get AI Tutor feedback, and scan suspicious messages.
+          </p>
+          <div class="filter-pills mt-3">
+            <a href="#quiz-section" class="filter-pill active">AI Quiz Studio</a>
+            <a href="#simulator" class="filter-pill">Scam Simulator &amp; Scanner</a>
+          </div>
+        </div>
+        <div class="hero-media-frame">
+          <img src="images/ai-quiz.jpg" alt="Abstract luminous emerald neural curves">
+          <div class="hero-media-caption">
+            <span>GROQ ADAPTIVE ENGINE</span>
+            <span style="color: var(--accent-bright);">GPT-OSS 20B / 120B</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Part 1: Groq AI Quiz Studio -->
+    <section class="section" id="quiz-section">
+      <div class="container">
+        <div class="quiz-shell">
+          <div class="flex-between" style="margin-bottom: 14px;">
+            <div>
+              <div class="flex-between" style="justify-content: flex-start; gap: 10px; margin-bottom: 6px;">
+                <span id="groq-status-pill" class="tag tag-emerald" style="margin-bottom: 0;">Checking Groq Engine...</span>
+                <span id="quiz-streak-pill" class="tag tag-amber" style="margin-bottom: 0; display: none;">Streak: 0</span>
+              </div>
+              <h2 style="margin-bottom: 0;">Cybersecurity Readiness Assessment</h2>
+            </div>
+
+            <div class="mode-switch" role="tablist" aria-label="Quiz Engine Mode">
+              <button type="button" class="mode-btn active" id="mode-ai-btn" data-mode="ai">Groq AI Studio</button>
+              <button type="button" class="mode-btn" id="mode-curated-btn" data-mode="curated">Curated Bank (12)</button>
+            </div>
+          </div>
+
+          <!-- Groq AI Controls -->
+          <div id="ai-config-panel" class="ai-config-panel">
+            <div class="ai-config-grid">
+              <div>
+                <label for="ai-topic" class="field-label">Focus Topic</label>
+                <select id="ai-topic" class="select-input">
+                  <option value="Mixed Cybersecurity & Digital Safety">Mixed Cybersecurity</option>
+                  <option value="Phishing & Smishing">Phishing &amp; Smishing</option>
+                  <option value="UPI & Digital Payment Fraud">UPI &amp; Payment Fraud</option>
+                  <option value="Passwords & Two-Factor Authentication">Passwords &amp; 2FA</option>
+                  <option value="Malware & Ransomware">Malware &amp; Ransomware</option>
+                  <option value="Social Engineering & Deepfake Scams">Social Engineering &amp; Deepfakes</option>
+                  <option value="Safe Browsing & Public Wi-Fi">Safe Browsing &amp; Wi-Fi</option>
+                  <option value="custom">Custom Topic...</option>
+                </select>
+              </div>
+
+              <div>
+                <label for="ai-difficulty" class="field-label">Difficulty</label>
+                <select id="ai-difficulty" class="select-input">
+                  <option value="beginner">Beginner</option>
+                  <option value="intermediate" selected>Intermediate</option>
+                  <option value="advanced">Advanced</option>
+                </select>
+              </div>
+
+              <div>
+                <label for="ai-count" class="field-label">Questions</label>
+                <select id="ai-count" class="select-input">
+                  <option value="5" selected>5 Questions</option>
+                  <option value="8">8 Questions</option>
+                  <option value="10">10 Questions</option>
+                </select>
+              </div>
+
+              <div>
+                <label for="ai-model" class="field-label">Groq Model</label>
+                <select id="ai-model" class="select-input">
+                  <option value="openai/gpt-oss-20b" selected>GPT-OSS 20B (Fast)</option>
+                  <option value="openai/gpt-oss-120b">GPT-OSS 120B (Deep)</option>
+                  <option value="qwen/qwen3.8-27b">Qwen 3.8 27B</option>
+                </select>
+              </div>
+            </div>
+
+            <div id="ai-custom-topic-wrap" style="display: none; margin-top: 12px;">
+              <label for="ai-custom-topic" class="field-label">Enter Custom Topic</label>
+              <input type="text" id="ai-custom-topic" class="text-input" placeholder="e.g., SIM Swap Fraud, Fake Job Scams, Browser Extensions...">
+            </div>
+
+            <div class="flex-between mt-2">
+              <span id="ai-generation-meta" style="font-family: var(--font-mono); font-size: 12px; color: var(--text-dim);">
+                Generates fresh, non-repeating real-world scenarios on demand.
+              </span>
+              <button type="button" id="ai-generate-btn" class="btn btn-primary btn-sm">
+                Generate New Quiz
+              </button>
+            </div>
+          </div>
+
+          <!-- Curated Offline Difficulty Bar -->
+          <div id="curated-config-panel" class="ai-config-panel" style="display: none;">
+            <div class="flex-between">
+              <span style="font-size: 14px; color: var(--text-muted);">Offline Curated Question Bank — instant practice without network calls.</span>
+              <div style="display: flex; align-items: center; gap: 10px;">
+                <label for="quiz-difficulty" class="field-label" style="margin-bottom: 0;">Level:</label>
+                <select id="quiz-difficulty" class="select-input" style="width: auto; padding: 8px 12px;">
+                  <option value="all">All Levels (12 Qs)</option>
+                  <option value="beginner">Beginner</option>
+                  <option value="intermediate">Intermediate</option>
+                  <option value="advanced">Advanced</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- Loading Skeleton -->
+          <div id="quiz-loading" style="display: none; padding: 18px 0;">
+            <p id="quiz-loading-msg" style="font-family: var(--font-mono); font-size: 13px; color: var(--accent-bright); margin-bottom: 16px;">
+              Synthesizing cybersecurity scenarios via Groq AI...
+            </p>
+            <div class="skeleton-line" style="width: 42%;"></div>
+            <div class="skeleton-line" style="width: 92%; height: 22px;"></div>
+            <div class="skeleton-line" style="width: 100%; height: 46px;"></div>
+            <div class="skeleton-line" style="width: 100%; height: 46px;"></div>
+            <div class="skeleton-line" style="width: 100%; height: 46px;"></div>
+            <div class="skeleton-line" style="width: 100%; height: 46px;"></div>
+          </div>
+
+          <!-- Error Banner -->
+          <div id="quiz-error" class="callout danger" style="display: none; margin-bottom: 18px;">
+            <strong style="color: #FB7185; display: block; margin-bottom: 4px;">AI Generation Notice</strong>
+            <p id="quiz-error-msg" class="mb-0" style="font-size: 14px;"></p>
+          </div>
+
+          <!-- Quiz Active Body -->
+          <div id="quiz-body">
+            <div class="flex-between" style="font-family: var(--font-mono); font-size: 12.5px; color: var(--text-muted); margin-bottom: 8px;">
+              <span id="quiz-progress-text">Question 1 of 5</span>
+              <span id="quiz-live-score" style="color: var(--accent-bright);">Score: 0 / 5</span>
+            </div>
+
+            <div class="progress-track">
+              <div id="quiz-progress-fill" class="progress-fill"></div>
+            </div>
+
+            <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px;">
+              <span id="quiz-topic-tag" class="tag tag-emerald" style="margin-bottom: 0;">Topic</span>
+              <span id="quiz-vector-tag" class="tag tag-amber" style="margin-bottom: 0; display: none;">Vector</span>
+            </div>
+
+            <h3 id="quiz-question" style="font-size: 20px; line-height: 1.4; margin-bottom: 14px;"></h3>
+
+            <div id="quiz-options" class="quiz-options"></div>
+
+            <div id="quiz-feedback" class="feedback-box" aria-live="polite"></div>
+
+            <div class="flex-between">
+              <button type="button" id="quiz-prev" class="btn btn-ghost btn-sm">← Previous</button>
+              <span style="font-family: var(--font-mono); font-size: 11.5px; color: var(--text-dim);">Keys: 1–4 answer · Enter next</span>
+              <button type="button" id="quiz-next" class="btn btn-primary btn-sm" disabled>Next Question →</button>
+            </div>
+          </div>
+
+          <!-- Quiz Results & AI Debrief -->
+          <div id="quiz-result" style="display: none; padding: 14px 0;">
+            <div style="text-align: center;">
+              <span class="tag tag-success">Assessment Complete</span>
+              <h2 style="margin-bottom: 6px;">Assessment Performance</h2>
+              <div id="quiz-final-score" style="font-family: var(--font-display); font-size: 52px; font-weight: 800; color: var(--accent-bright); line-height: 1.1;">0 / 0</div>
+              <p id="quiz-final-pct" style="font-family: var(--font-mono); font-size: 15px; color: var(--text-main); margin-top: 6px;"></p>
+              <p id="quiz-performance-msg" style="max-width: 560px; margin: 0 auto 20px;"></p>
+
+              <div style="display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin-bottom: 24px;">
+                <button type="button" id="quiz-restart" class="btn btn-primary">New Assessment</button>
+                <button type="button" id="quiz-ai-debrief-btn" class="btn btn-secondary">Generate Groq Study Plan</button>
+              </div>
+            </div>
+
+            <div id="quiz-ai-debrief-box" class="callout" style="display: none; margin-bottom: 20px;"></div>
+            <div id="quiz-review-list" style="display: grid; gap: 10px;"></div>
+          </div>
+
+          <!-- Attempt History -->
+          <div id="quiz-history-wrap" class="mt-4" style="padding-top: 20px; border-top: 1px solid var(--border);">
+            <div class="flex-between" style="margin-bottom: 10px;">
+              <h4 style="margin-bottom: 0; font-size: 12px; font-family: var(--font-mono); color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.08em;">Recent Attempts (LocalStorage)</h4>
+              <button type="button" id="clear-quiz-history" class="btn btn-ghost btn-sm" style="padding: 4px 10px; font-size: 12px;">Clear History</button>
+            </div>
+            <div id="quiz-history-list" style="font-size: 13.5px; color: var(--text-muted);"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Part 2: Phishing Simulator & Live AI Message Analyzer -->
+    <section class="section section-alt" id="simulator">
+      <div class="container">
+        <div class="quiz-shell">
+          <div class="flex-between" style="margin-bottom: 14px;">
+            <div>
+              <span class="tag tag-amber" style="margin-bottom: 6px;">Simulated Training · Safe Environment</span>
+              <h2 style="margin-bottom: 4px;">Can You Spot the Scam?</h2>
+            </div>
+
+            <div class="mode-switch" role="tablist" aria-label="Simulator Mode">
+              <button type="button" class="mode-btn active" id="sim-tab-train" data-sim-tab="train">Training Deck</button>
+              <button type="button" class="mode-btn" id="sim-tab-scan" data-sim-tab="scan">AI Message Scanner</button>
+            </div>
+          </div>
+
+          <!-- Tab 1: Training Scenarios -->
+          <div id="sim-train-panel">
+            <div class="flex-between" style="margin-bottom: 10px;">
+              <p class="mb-0" style="font-size: 14.5px;">
+                Inspect each <strong>simulated message</strong> and decide if it is <strong>Legitimate</strong> or a <strong>Scam</strong>.
+              </p>
+              <div style="display: flex; align-items: center; gap: 10px;">
+                <span id="sim-progress-text" style="font-family: var(--font-mono); font-size: 12.5px; color: var(--accent-bright);">Scenario 1 of 6</span>
+                <button type="button" id="sim-ai-gen" class="btn btn-secondary btn-sm">+ AI Scenario</button>
+              </div>
+            </div>
+
+            <div id="sim-body">
+              <div class="sim-message">
+                <div class="sim-meta">
+                  <div class="flex-between">
+                    <span id="sim-badge" class="tag tag-emerald" style="margin-bottom: 6px;">SIMULATED EXAMPLE</span>
+                  </div>
+                  <div id="sim-channel"></div>
+                  <div id="sim-sender"></div>
+                  <div id="sim-subject"></div>
+                </div>
+                <p id="sim-content" style="color: var(--text-main); margin-bottom: 0; white-space: pre-line;"></p>
+              </div>
+
+              <div class="flex-between" style="justify-content: flex-start; gap: 12px; margin-bottom: 18px;">
+                <button type="button" id="sim-btn-legit" class="btn btn-ghost">Legitimate Message</button>
+                <button type="button" id="sim-btn-scam" class="btn btn-danger">Suspicious / Scam</button>
+              </div>
+
+              <div id="sim-feedback" class="feedback-box" aria-live="polite"></div>
+
+              <div class="flex-between">
+                <span id="sim-live-score" style="font-family: var(--font-mono); font-size: 13px; color: var(--text-muted);">Score: 0</span>
+                <button type="button" id="sim-next" class="btn btn-primary btn-sm" disabled>Next Scenario →</button>
+              </div>
+            </div>
+
+            <div id="sim-result" style="display: none; text-align: center; padding: 16px 0;">
+              <span class="tag tag-success">Simulation Complete</span>
+              <h2>Scam Detection Summary</h2>
+              <div id="sim-final-score" style="font-family: var(--font-display); font-size: 46px; font-weight: 800; color: var(--accent-bright);">0 / 6</div>
+              <p id="sim-summary-msg" style="max-width: 560px; margin: 10px auto 22px;"></p>
+              <button type="button" id="sim-restart" class="btn btn-primary">Restart Simulator</button>
+            </div>
+          </div>
+
+          <!-- Tab 2: Live Groq AI Message Scanner -->
+          <div id="sim-scan-panel" style="display: none;">
+            <p style="font-size: 14.5px;">
+              Paste any suspicious SMS, email, or WhatsApp text below (avoid pasting personal secrets like passwords or Aadhaar numbers). Groq AI will inspect manipulation tactics, urgency signals, and risk level.
+            </p>
+
+            <textarea id="scan-input" class="textarea-input" placeholder="Paste suspicious SMS, email, or chat message here..."></textarea>
+
+            <div class="flex-between mt-2">
+              <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center;">
+                <span style="font-family: var(--font-mono); font-size: 12px; color: var(--text-dim);">Try sample:</span>
+                <button type="button" class="btn btn-ghost btn-sm scan-sample" data-text="URGENT: Your electricity power will be disconnected tonight at 9:30 PM because your last bill update failed. Call our officer immediately on +91-98XXX-11204 and pay Rs 12 via quick link.">Electricity Threat</button>
+                <button type="button" class="btn btn-ghost btn-sm scan-sample" data-text="Congratulations! Your mobile number won a Rs 15,00,000 lucky draw. Share your UPI ID and approve the Rs 499 verification collect request to claim now.">Lucky Draw Collect</button>
+              </div>
+              <button type="button" id="scan-run-btn" class="btn btn-primary">Analyze with Groq AI</button>
+            </div>
+
+            <div id="scan-result-box" class="url-results" aria-live="polite"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-col">
+          <a href="index.html" class="logo" style="margin-bottom: 12px;">
+            <span class="logo-mark" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            </span>
+            <span class="logo-text">CYBER <span>SHIELD</span></span>
+          </a>
+          <p style="font-size: 14px; max-width: 280px;">Practical cybersecurity awareness, browser-side defense tools, and Groq AI-powered training.</p>
+        </div>
+        <div class="footer-col">
+          <h4>Platform</h4>
+          <a href="index.html">Home</a>
+          <a href="about.html">About Project</a>
+          <a href="threats.html">Cyber Threats</a>
+          <a href="report.html">Report Cybercrime</a>
+        </div>
+        <div class="footer-col">
+          <h4>Interactive Modules</h4>
+          <a href="toolkit.html">Security Toolkit</a>
+          <a href="quiz.html">AI Quiz Studio</a>
+          <a href="quiz.html#simulator">Scam Simulator</a>
+          <a href="flashcards.html">Flashcards</a>
+        </div>
+        <div class="footer-col">
+          <h4>Emergency (India)</h4>
+          <a href="tel:1930">Helpline: 1930</a>
+          <a href="https://cybercrime.gov.in/" target="_blank" rel="noopener noreferrer">cybercrime.gov.in ↗</a>
+          <a href="report.html">Evidence Checklist</a>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© 2026 CYBER SHIELD. Built for cybersecurity awareness and education.</span>
+        <span>B.Tech IT Training Project — Harleen Kaur, Ishita &amp; Harsimran Kaur</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/main.js"></script>
+  <script src="js/quiz.js"></script>
+  <script src="js/simulator.js"></script>
+</body>
+</html>

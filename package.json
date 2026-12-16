@@ -1,0 +1,10 @@
+{
+  "name": "cyber-shield",
+  "version": "1.0.0",
+  "description": "CYBER SHIELD — Cybersecurity Awareness Platform",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  }
+}
+

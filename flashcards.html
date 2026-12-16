@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Flashcards — CYBER SHIELD</title>
+  <meta name="description" content="Study essential cybersecurity concepts with interactive flip flashcards: phishing, malware, ransomware, firewall, encryption, VPN, 2FA, and more.">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <nav class="nav" aria-label="Primary Navigation">
+      <a href="index.html" class="logo">
+        <span class="logo-mark" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>
+        </span>
+        <span class="logo-text">CYBER <span>SHIELD</span></span>
+      </a>
+
+      <ul class="nav-links" id="primary-nav">
+        <li><a href="index.html">Home</a></li>
+        <li><a href="about.html">About</a></li>
+        <li><a href="threats.html">Threats</a></li>
+        <li><a href="toolkit.html">Toolkit</a></li>
+        <li><a href="quiz.html">AI Quiz Studio</a></li>
+        <li><a href="flashcards.html">Flashcards</a></li>
+        <li><a href="report.html">Report</a></li>
+      </ul>
+
+      <div class="nav-actions">
+        <a href="report.html" class="nav-emergency">1930 Helpline</a>
+        <button type="button" id="theme-toggle" class="theme-toggle" aria-label="Toggle color theme"></button>
+        <button class="nav-toggle" type="button" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="primary-nav">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/>
+          </svg>
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <main>
+    <section class="page-hero">
+      <div class="container">
+        <div class="eyebrow">Concept Mastery</div>
+        <h1>Cybersecurity <span class="serif-italic">Flashcards</span></h1>
+        <p>
+          Click or press Space/Enter on any card to flip between the concept and its plain-language defensive rule. Use Left/Right arrows to navigate.
+        </p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="flashcard-stage">
+          <div class="flex-between" style="margin-bottom: 12px;">
+            <div>
+              <span id="fc-progress-text" style="font-family: var(--font-mono); font-size: 13px; color: var(--accent-bright);">Card 1 of 10</span>
+              <span id="fc-mastered-count" style="font-family: var(--font-mono); font-size: 12.5px; color: var(--text-dim); margin-left: 12px;">0 mastered</span>
+            </div>
+            <div style="display: flex; gap: 8px;">
+              <button type="button" id="fc-master-btn" class="btn btn-ghost btn-sm">Mark Mastered</button>
+              <button type="button" id="fc-shuffle" class="btn btn-ghost btn-sm">Shuffle Deck</button>
+            </div>
+          </div>
+
+          <div class="progress-track">
+            <div id="fc-progress-fill" class="progress-fill"></div>
+          </div>
+
+          <div id="fc-card" class="flip-card" tabindex="0" role="button" aria-label="Flip flashcard">
+            <div class="flip-card-inner">
+              <div class="flip-face">
+                <span id="fc-category" class="tag tag-emerald">Category</span>
+                <h2 id="fc-term" style="font-size: clamp(26px, 4vw, 34px); margin-bottom: 12px;"></h2>
+                <p style="font-family: var(--font-mono); font-size: 12px; color: var(--text-dim); margin-bottom: 0;">Click card or press Space to flip →</p>
+              </div>
+              <div class="flip-face flip-back">
+                <span class="tag tag-amber">Definition &amp; Rule</span>
+                <p id="fc-definition" style="font-size: 16px; color: var(--text-main); max-width: 540px; margin-bottom: 14px;"></p>
+                <p id="fc-tip" style="font-size: 13.5px; color: var(--accent-bright); margin-bottom: 0;"></p>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex-between">
+            <button type="button" id="fc-prev" class="btn btn-ghost">← Previous</button>
+            <button type="button" id="fc-flip-btn" class="btn btn-secondary">Flip Card</button>
+            <button type="button" id="fc-next" class="btn btn-primary">Next →</button>
+          </div>
+
+          <div class="mt-4" style="padding-top: 24px; border-top: 1px solid var(--border);">
+            <h3 style="font-size: 15px; color: var(--text-muted); margin-bottom: 12px;">Deck Topics</h3>
+            <div id="fc-topic-pills" class="filter-pills"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-col">
+          <a href="index.html" class="logo" style="margin-bottom: 12px;">
+            <span class="logo-mark" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            </span>
+            <span class="logo-text">CYBER <span>SHIELD</span></span>
+          </a>
+          <p style="font-size: 14px; max-width: 280px;">Practical cybersecurity awareness, browser-side defense tools, and Groq AI-powered training.</p>
+        </div>
+        <div class="footer-col">
+          <h4>Platform</h4>
+          <a href="index.html">Home</a>
+          <a href="about.html">About Project</a>
+          <a href="threats.html">Cyber Threats</a>
+          <a href="report.html">Report Cybercrime</a>
+        </div>
+        <div class="footer-col">
+          <h4>Interactive Modules</h4>
+          <a href="toolkit.html">Security Toolkit</a>
+          <a href="quiz.html">AI Quiz Studio</a>
+          <a href="quiz.html#simulator">Scam Simulator</a>
+          <a href="flashcards.html">Flashcards</a>
+        </div>
+        <div class="footer-col">
+          <h4>Emergency (India)</h4>
+          <a href="tel:1930">Helpline: 1930</a>
+          <a href="https://cybercrime.gov.in/" target="_blank" rel="noopener noreferrer">cybercrime.gov.in ↗</a>
+          <a href="report.html">Evidence Checklist</a>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© 2026 CYBER SHIELD. Built for cybersecurity awareness and education.</span>
+        <span>B.Tech IT Training Project — Harleen Kaur, Ishita &amp; Harsimran Kaur</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/main.js"></script>
+  <script src="js/flashcards.js"></script>
+</body>
+</html>
