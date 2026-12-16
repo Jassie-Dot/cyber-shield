@@ -1,10 +1,9 @@
 {
   "name": "cyber-shield",
-  "version": "1.0.0",
-  "description": "CYBER SHIELD — Cybersecurity Awareness Platform",
-  "main": "server.js",
+  "version": "2.0.0",
+  "description": "CYBER SHIELD — Digital Safety & Groq AI Cybersecurity Awareness Platform",
   "scripts": {
+    "dev": "node server.js",
     "start": "node server.js"
   }
 }
-
