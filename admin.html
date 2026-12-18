@@ -52,6 +52,45 @@
       border: 1px solid var(--border);
       display: block;
     }
+    .admin-dropzone {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 6px;
+      padding: 24px 18px;
+      margin-bottom: 14px;
+      border-radius: var(--radius-lg);
+      border: 1.5px dashed var(--border-hover);
+      background: var(--bg-input);
+      cursor: pointer;
+      transition: border-color var(--transition), background var(--transition);
+    }
+    .admin-dropzone:hover,
+    .admin-dropzone.is-dragover {
+      border-color: var(--accent-primary);
+      background: var(--accent-soft);
+    }
+    .admin-dropzone.has-file {
+      border-style: solid;
+      border-color: var(--border-strong);
+    }
+    .admin-dropzone.is-disabled {
+      opacity: 0.6;
+      pointer-events: none;
+    }
+    .admin-file-input-sr {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      border: 0;
+    }
     .admin-progress-track {
       width: 100%;
       height: 10px;
@@ -236,16 +275,26 @@
           Uploads in 1.5 MB chunks so larger MP4 videos (up to 40 MB) work reliably on both local Node and Vercel Serverless Functions.
         </p>
 
-        <form id="admin-upload-form">
-          <input
-            type="file"
-            id="admin-video-file"
-            accept="video/mp4,.mp4"
-            class="text-input"
-            style="padding: 10px; margin-bottom: 12px;"
-            required
-          >
-          <button type="submit" class="btn btn-primary" id="admin-upload-btn">Upload &amp; Replace Video</button>
+        <form id="admin-upload-form" novalidate>
+          <label for="admin-video-file" class="admin-dropzone" id="admin-dropzone">
+            <input
+              type="file"
+              id="admin-video-file"
+              accept="video/mp4,.mp4"
+              class="admin-file-input-sr"
+            >
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="color: var(--accent-bright);" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="17 8 12 3 7 8"/>
+              <line x1="12" y1="3" x2="12" y2="15"/>
+            </svg>
+            <strong id="admin-dropzone-title" style="font-size: 14.5px; color: var(--text-main);">Click anywhere here or drag &amp; drop an MP4 video</strong>
+            <span id="admin-dropzone-sub" style="font-size: 12.5px; color: var(--text-muted);">MP4 format · up to 40 MB · uploaded in 1.5 MB chunks</span>
+          </label>
+          <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center;">
+            <button type="submit" class="btn btn-primary" id="admin-upload-btn">Upload &amp; Replace Video</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="admin-clear-file-btn" style="display: none;">Clear Selection</button>
+          </div>
         </form>
 
         <div class="admin-upload-status" id="admin-upload-status" aria-live="polite">
@@ -269,7 +318,7 @@
           Alternatively, save a direct <code>https://...</code> MP4 URL in MongoDB if your video is hosted on cloud object storage or CDN.
         </p>
 
-        <form id="admin-url-form" style="display:flex; flex-wrap:wrap; gap:10px;">
+        <form id="admin-url-form" novalidate style="display:flex; flex-wrap:wrap; gap:10px;">
           <input
             type="url"
             id="admin-external-url"

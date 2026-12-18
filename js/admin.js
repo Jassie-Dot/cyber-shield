@@ -21,6 +21,10 @@ document.addEventListener('DOMContentLoaded', () => {
   const resetBtn = document.getElementById('admin-reset-btn');
 
   const uploadForm = document.getElementById('admin-upload-form');
+  const dropzone = document.getElementById('admin-dropzone');
+  const dropzoneTitle = document.getElementById('admin-dropzone-title');
+  const dropzoneSub = document.getElementById('admin-dropzone-sub');
+  const clearFileBtn = document.getElementById('admin-clear-file-btn');
   const fileInput = document.getElementById('admin-video-file');
   const uploadBtn = document.getElementById('admin-upload-btn');
   const uploadStatusEl = document.getElementById('admin-upload-status');
@@ -29,6 +33,8 @@ document.addEventListener('DOMContentLoaded', () => {
   const progressTrack = document.getElementById('admin-upload-progress-track');
   const progressFill = document.getElementById('admin-upload-progress-fill');
   const uploadMsg = document.getElementById('admin-upload-msg');
+
+  let droppedFile = null;
 
   const urlForm = document.getElementById('admin-url-form');
   const externalUrlInput = document.getElementById('admin-external-url');
@@ -132,13 +138,70 @@ document.addEventListener('DOMContentLoaded', () => {
     dashboardSection.style.display = 'none';
   });
 
+  function getSelectedFile() {
+    return droppedFile || (fileInput && fileInput.files && fileInput.files[0]) || null;
+  }
+
+  function syncDropzoneUI() {
+    const file = getSelectedFile();
+    if (file) {
+      dropzone?.classList.add('has-file');
+      if (dropzoneTitle) dropzoneTitle.textContent = file.name;
+      if (dropzoneSub) dropzoneSub.textContent = `${formatBytes(file.size)} · Ready to upload (click to change file)`;
+      if (clearFileBtn) clearFileBtn.style.display = 'inline-flex';
+    } else {
+      dropzone?.classList.remove('has-file');
+      if (dropzoneTitle) dropzoneTitle.textContent = 'Click anywhere here or drag & drop an MP4 video';
+      if (dropzoneSub) dropzoneSub.textContent = 'MP4 format · up to 40 MB · uploaded in 1.5 MB chunks';
+      if (clearFileBtn) clearFileBtn.style.display = 'none';
+    }
+  }
+
+  fileInput?.addEventListener('change', () => {
+    droppedFile = null;
+    clearMessage(uploadMsg);
+    syncDropzoneUI();
+  });
+
+  clearFileBtn?.addEventListener('click', () => {
+    droppedFile = null;
+    if (fileInput) fileInput.value = '';
+    clearMessage(uploadMsg);
+    syncDropzoneUI();
+  });
+
+  if (dropzone) {
+    ['dragenter', 'dragover'].forEach((evt) => {
+      dropzone.addEventListener(evt, (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        dropzone.classList.add('is-dragover');
+      });
+    });
+    ['dragleave', 'drop'].forEach((evt) => {
+      dropzone.addEventListener(evt, (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        dropzone.classList.remove('is-dragover');
+      });
+    });
+    dropzone.addEventListener('drop', (e) => {
+      const files = e.dataTransfer && e.dataTransfer.files;
+      if (files && files[0]) {
+        droppedFile = files[0];
+        clearMessage(uploadMsg);
+        syncDropzoneUI();
+      }
+    });
+  }
+
   uploadForm?.addEventListener('submit', async (e) => {
     e.preventDefault();
     clearMessage(uploadMsg);
 
-    const file = fileInput.files && fileInput.files[0];
+    const file = getSelectedFile();
     if (!file) {
-      showMessage(uploadMsg, 'Please choose an MP4 file first.', false);
+      showMessage(uploadMsg, 'Please choose or drop an MP4 video file first.', false);
       return;
     }
     if (file.size > MAX_FILE_BYTES) {
@@ -152,7 +215,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
     uploadBtn.disabled = true;
     if (fileInput) fileInput.disabled = true;
+    if (clearFileBtn) clearFileBtn.disabled = true;
     if (resetBtn) resetBtn.disabled = true;
+    dropzone?.classList.add('is-disabled');
     uploadBtn.innerHTML = '<span class="admin-btn-spinner" aria-hidden="true"></span><span>Uploading Video…</span>';
 
     uploadStatusEl?.classList.add('show');
@@ -220,7 +285,9 @@ document.addEventListener('DOMContentLoaded', () => {
       progressFill.style.width = '100%';
       if (uploadPctEl) uploadPctEl.textContent = '100%';
       showMessage(uploadMsg, `Replaced simulation video with "${file.name}".`, true);
-      fileInput.value = '';
+      droppedFile = null;
+      if (fileInput) fileInput.value = '';
+      syncDropzoneUI();
       await loadDashboardState();
     } catch (err) {
       showMessage(uploadMsg, err.message || 'Upload failed', false);
@@ -231,14 +298,24 @@ document.addEventListener('DOMContentLoaded', () => {
       uploadBtn.disabled = false;
       uploadBtn.innerHTML = defaultBtnHtml;
       if (fileInput) fileInput.disabled = false;
+      if (clearFileBtn) clearFileBtn.disabled = false;
       if (resetBtn) resetBtn.disabled = false;
+      dropzone?.classList.remove('is-disabled');
     }
   });
 
   urlForm?.addEventListener('submit', async (e) => {
     e.preventDefault();
     clearMessage(urlMsg);
+    const rawUrl = (externalUrlInput && externalUrlInput.value || '').trim();
+    if (!rawUrl) {
+      showMessage(urlMsg, 'Please enter a valid http:// or https:// video URL.', false);
+      return;
+    }
+
+    const defaultUrlHtml = urlBtn.innerHTML;
     urlBtn.disabled = true;
+    urlBtn.innerHTML = '<span class="admin-btn-spinner" aria-hidden="true"></span><span>Saving…</span>';
 
     try {
       const res = await fetch('/api/admin/video', {
@@ -246,7 +323,7 @@ document.addEventListener('DOMContentLoaded', () => {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           action: 'set-url',
-          url: externalUrlInput.value
+          url: rawUrl
         })
       });
       const data = await res.json().catch(() => ({}));
@@ -259,12 +336,16 @@ document.addEventListener('DOMContentLoaded', () => {
       showMessage(urlMsg, err.message || 'Failed to save URL', false);
     } finally {
       urlBtn.disabled = false;
+      urlBtn.innerHTML = defaultUrlHtml;
     }
   });
 
   resetBtn?.addEventListener('click', async () => {
     clearMessage(uploadMsg);
     clearMessage(urlMsg);
+    const defaultResetHtml = resetBtn.innerHTML;
+    resetBtn.disabled = true;
+    resetBtn.innerHTML = '<span class="admin-btn-spinner" aria-hidden="true"></span><span>Restoring…</span>';
     try {
       const res = await fetch('/api/admin/video', {
         method: 'POST',
@@ -279,6 +360,9 @@ document.addEventListener('DOMContentLoaded', () => {
       await loadDashboardState();
     } catch (err) {
       showMessage(uploadMsg, err.message || 'Reset failed', false);
+    } finally {
+      resetBtn.disabled = false;
+      resetBtn.innerHTML = defaultResetHtml;
     }
   });
 
