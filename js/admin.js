@@ -23,6 +23,9 @@ document.addEventListener('DOMContentLoaded', () => {
   const uploadForm = document.getElementById('admin-upload-form');
   const fileInput = document.getElementById('admin-video-file');
   const uploadBtn = document.getElementById('admin-upload-btn');
+  const uploadStatusEl = document.getElementById('admin-upload-status');
+  const uploadStatusText = document.getElementById('admin-upload-status-text');
+  const uploadPctEl = document.getElementById('admin-upload-pct');
   const progressTrack = document.getElementById('admin-upload-progress-track');
   const progressFill = document.getElementById('admin-upload-progress-fill');
   const uploadMsg = document.getElementById('admin-upload-msg');
@@ -145,13 +148,28 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const totalChunks = Math.ceil(file.size / CHUNK_BYTES);
     const uploadId = `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+    const defaultBtnHtml = uploadBtn.innerHTML;
 
     uploadBtn.disabled = true;
+    if (fileInput) fileInput.disabled = true;
+    if (resetBtn) resetBtn.disabled = true;
+    uploadBtn.innerHTML = '<span class="admin-btn-spinner" aria-hidden="true"></span><span>Uploading Video…</span>';
+
+    uploadStatusEl?.classList.add('show');
+    if (uploadStatusText) {
+      uploadStatusText.textContent = `Uploading "${file.name}" (${formatBytes(file.size)})…`;
+    }
+    if (uploadPctEl) uploadPctEl.textContent = '0%';
+
     progressTrack.style.display = 'block';
-    progressFill.style.width = '0%';
+    progressFill.classList.add('is-uploading');
+    progressFill.style.width = '4%';
 
     try {
       for (let idx = 0; idx < totalChunks; idx += 1) {
+        if (uploadStatusText) {
+          uploadStatusText.textContent = `Uploading chunk ${idx + 1} of ${totalChunks}…`;
+        }
         const start = idx * CHUNK_BYTES;
         const end = Math.min(start + CHUNK_BYTES, file.size);
         const buf = await file.slice(start, end).arrayBuffer();
@@ -178,7 +196,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const pct = Math.round(((idx + 1) / totalChunks) * 90);
         progressFill.style.width = `${pct}%`;
+        if (uploadPctEl) uploadPctEl.textContent = `${pct}%`;
       }
+
+      if (uploadStatusText) {
+        uploadStatusText.textContent = 'Saving video to MongoDB GridFS…';
+      }
+      uploadBtn.innerHTML = '<span class="admin-btn-spinner" aria-hidden="true"></span><span>Finalizing…</span>';
 
       const finRes = await fetch('/api/admin/video', {
         method: 'POST',
@@ -194,13 +218,20 @@ document.addEventListener('DOMContentLoaded', () => {
       }
 
       progressFill.style.width = '100%';
+      if (uploadPctEl) uploadPctEl.textContent = '100%';
       showMessage(uploadMsg, `Replaced simulation video with "${file.name}".`, true);
       fileInput.value = '';
       await loadDashboardState();
     } catch (err) {
       showMessage(uploadMsg, err.message || 'Upload failed', false);
     } finally {
+      progressFill.classList.remove('is-uploading');
+      uploadStatusEl?.classList.remove('show');
+      progressTrack.style.display = 'none';
       uploadBtn.disabled = false;
+      uploadBtn.innerHTML = defaultBtnHtml;
+      if (fileInput) fileInput.disabled = false;
+      if (resetBtn) resetBtn.disabled = false;
     }
   });
 

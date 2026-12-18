@@ -54,19 +54,82 @@
     }
     .admin-progress-track {
       width: 100%;
-      height: 8px;
+      height: 10px;
       border-radius: 999px;
       background: var(--bg-input);
       border: 1px solid var(--border);
       overflow: hidden;
-      margin-top: 12px;
+      margin-top: 8px;
       display: none;
     }
     .admin-progress-fill {
       height: 100%;
       width: 0%;
       background: var(--accent-primary);
-      transition: width 0.2s ease;
+      transition: width 0.25s ease;
+    }
+    .admin-progress-fill.is-uploading {
+      background-image: linear-gradient(
+        -45deg,
+        rgba(255, 255, 255, 0.2) 25%,
+        transparent 25%,
+        transparent 50%,
+        rgba(255, 255, 255, 0.2) 50%,
+        rgba(255, 255, 255, 0.2) 75%,
+        transparent 75%,
+        transparent
+      );
+      background-size: 24px 24px;
+      animation: adminStripeMove 0.9s linear infinite;
+    }
+    .admin-upload-status {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 14px;
+      padding: 10px 14px;
+      border-radius: var(--radius-md);
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-strong);
+      font-size: 13.5px;
+    }
+    .admin-upload-status.show {
+      display: flex;
+    }
+    .admin-upload-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+    .admin-spinner {
+      width: 15px;
+      height: 15px;
+      border: 2px solid rgba(52, 211, 153, 0.28);
+      border-top-color: var(--accent-bright);
+      border-radius: 50%;
+      display: inline-block;
+      animation: adminSpin 0.75s linear infinite;
+      flex-shrink: 0;
+    }
+    .admin-btn-spinner {
+      width: 14px;
+      height: 14px;
+      border: 2px solid rgba(7, 9, 12, 0.28);
+      border-top-color: currentColor;
+      border-radius: 50%;
+      display: inline-block;
+      animation: adminSpin 0.75s linear infinite;
+      flex-shrink: 0;
+    }
+    @keyframes adminSpin {
+      to { transform: rotate(360deg); }
+    }
+    @keyframes adminStripeMove {
+      from { background-position: 0 0; }
+      to { background-position: 24px 0; }
     }
     .admin-msg {
       padding: 12px 14px;
@@ -185,6 +248,13 @@
           <button type="submit" class="btn btn-primary" id="admin-upload-btn">Upload &amp; Replace Video</button>
         </form>
 
+        <div class="admin-upload-status" id="admin-upload-status" aria-live="polite">
+          <span class="admin-upload-label">
+            <span class="admin-spinner" aria-hidden="true"></span>
+            <span id="admin-upload-status-text">Preparing upload…</span>
+          </span>
+          <span id="admin-upload-pct" style="font-family: var(--font-mono); font-size: 12.5px; color: var(--accent-bright); font-weight: 700;">0%</span>
+        </div>
         <div class="admin-progress-track" id="admin-upload-progress-track">
           <div class="admin-progress-fill" id="admin-upload-progress-fill"></div>
         </div>
