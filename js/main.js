@@ -74,7 +74,7 @@ function highlightActiveNavLink() {
   const currentFile = window.location.pathname.split('/').pop() || 'index.html';
   document.querySelectorAll('.nav-links a').forEach((link) => {
     const href = link.getAttribute('href');
-    if (href === currentFile) {
+    if (href === currentFile || href === `${currentFile}.html`) {
       link.classList.add('active');
       link.setAttribute('aria-current', 'page');
     }

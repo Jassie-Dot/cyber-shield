@@ -24,6 +24,7 @@
         <li><a href="toolkit.html">Toolkit</a></li>
         <li><a href="quiz.html">AI Quiz Studio</a></li>
         <li><a href="flashcards.html">Flashcards</a></li>
+        <li><a href="deepfake-detective.html" class="nav-deepfake"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>Deepfake Detective <span class="nav-pill-badge">Lab</span></a></li>
         <li><a href="report.html">Report</a></li>
       </ul>
 
@@ -131,12 +132,12 @@
           </div>
         </article>
 
-        <!-- Tool 02: Heuristic URL Anatomy & Risk Inspector -->
+        <!-- Tool 02: Google Safe Browsing & Heuristic URL Inspector -->
         <article class="tool-panel mt-4" id="url-tool">
-          <span class="tag tag-amber" style="margin-bottom: 8px;">Tool 02 · Heuristic Inspection</span>
+          <span class="tag tag-amber" style="margin-bottom: 8px;">Tool 02 · Google Safe Browsing + Heuristics</span>
           <h2 style="margin-bottom: 6px;">Suspicious URL &amp; Domain Anatomy Checker</h2>
           <p>
-            Paste any link to dissect its protocol, subdomain, true root domain, and phishing indicators (raw IP hosts, shorteners, Punycode homographs, or credential lures).
+            Paste any link to check it against the <strong>Google Safe Browsing API</strong> and dissect its protocol, subdomain, true root domain, and phishing indicators (raw IP hosts, shorteners, Punycode homographs, or credential lures).
           </p>
 
           <form id="url-form" class="pw-input-wrap" novalidate>
@@ -150,13 +151,14 @@
                 aria-label="Enter URL to analyze"
               >
             </div>
-            <button type="submit" class="btn btn-primary">Inspect URL</button>
+            <button type="submit" class="btn btn-primary" id="url-submit-btn">Inspect URL</button>
             <button type="button" id="url-clear" class="btn btn-ghost">Clear</button>
           </form>
 
           <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center;">
             <span style="font-size: 12.5px; font-family: var(--font-mono); color: var(--text-dim);">Samples:</span>
             <button type="button" class="btn btn-ghost btn-sm url-sample" data-url="https://cybercrime.gov.in/">Official Portal</button>
+            <button type="button" class="btn btn-ghost btn-sm url-sample" data-url="https://testsafebrowsing.appspot.com/s/phishing.html">Safe Browsing Test Phish</button>
             <button type="button" class="btn btn-ghost btn-sm url-sample" data-url="http://bit.ly/free-reward-claim">Shortened Link</button>
             <button type="button" class="btn btn-ghost btn-sm url-sample" data-url="http://192.168.1.45/sbi-kyc-update-login.verify-account.xyz">High-Risk Phish</button>
             <button type="button" class="btn btn-ghost btn-sm url-sample" data-url="https://mybank.com.security-verify-alert.xyz/login">Subdomain Spoof</button>
@@ -166,12 +168,13 @@
             <div id="url-verdict-badge" class="tag" style="margin-bottom: 10px;"></div>
             <h3 id="url-verdict-title" style="margin-bottom: 6px;"></h3>
             <p id="url-verdict-summary" style="font-size: 14px; margin-bottom: 14px;"></p>
+            <div id="url-sb-status" class="callout" style="display: none; margin-bottom: 14px; padding: 12px 14px;"></div>
             <div id="url-anatomy" class="url-anatomy" style="display: none;"></div>
             <div id="url-findings-list"></div>
           </div>
 
           <p class="mt-2 mb-0" style="font-size: 12.5px; color: var(--text-dim);">
-            Disclaimer: Performs local heuristic analysis only and does not query external threat feeds. Always verify unknown senders independently.
+            Checks links against Google Safe Browsing API v4 (when <code>GOOGLE_SAFE_BROWSING_API_KEY</code> is configured on the server) alongside local domain anatomy &amp; heuristic rules. Always verify unknown senders independently.
           </p>
         </article>
 
@@ -229,6 +232,7 @@
           <a href="quiz.html">AI Quiz Studio</a>
           <a href="quiz.html#simulator">Scam Simulator</a>
           <a href="flashcards.html">Flashcards</a>
+          <a href="deepfake-detective.html">Deepfake Detective</a>
         </div>
         <div class="footer-col">
           <h4>Emergency (India)</h4>

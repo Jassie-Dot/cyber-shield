@@ -35,6 +35,13 @@ const {
   handleStudyPlan,
   handleSimulator
 } = require('./lib/groq');
+const { checkUrlSafeBrowsing } = require('./lib/safe-browsing');
+const {
+  handleAdminLogin,
+  handleAdminLogout,
+  handleAdminVideo,
+  handlePublicVideoStream
+} = require('./lib/admin-service');
 
 const PORT = Number(process.env.PORT) || 3000;
 const ROOT_DIR = __dirname;
@@ -49,7 +56,8 @@ const MIME_TYPES = {
   '.jpg': 'image/jpeg',
   '.jpeg': 'image/jpeg',
   '.webp': 'image/webp',
-  '.ico': 'image/x-icon'
+  '.ico': 'image/x-icon',
+  '.mp4': 'video/mp4'
 };
 
 function sendJson(res, statusCode, payload) {
@@ -93,6 +101,38 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
+  if (cleanUrl === '/api/admin/login') {
+    await handleAdminLogin(req, res);
+    return;
+  }
+
+  if (cleanUrl === '/api/admin/logout') {
+    await handleAdminLogout(req, res);
+    return;
+  }
+
+  if (cleanUrl === '/api/admin/video') {
+    await handleAdminVideo(req, res);
+    return;
+  }
+
+  if (cleanUrl === '/api/deepfake-video') {
+    await handlePublicVideoStream(req, res);
+    return;
+  }
+
+  if (cleanUrl === '/api/safe-browsing' && req.method === 'POST') {
+    try {
+      const body = await readJsonBody(req);
+      const result = await checkUrlSafeBrowsing(body);
+      sendJson(res, 200, result);
+    } catch (err) {
+      const status = /required|invalid|supported/i.test(err.message || '') ? 400 : 500;
+      sendJson(res, status, { error: err.message || 'Safe Browsing check failed' });
+    }
+    return;
+  }
+
   if (cleanUrl.startsWith('/api/groq/') && req.method === 'POST') {
     try {
       const body = await readJsonBody(req);
@@ -119,11 +159,50 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
-  const requestedPath = cleanUrl === '/' ? '/index.html' : cleanUrl;
+  let requestedPath = cleanUrl === '/' ? '/index.html' : cleanUrl;
+  if (requestedPath === '/deepfake-detective') {
+    requestedPath = '/deepfake-detective.html';
+  } else if (requestedPath === '/admin' || requestedPath === '/admin/') {
+    requestedPath = '/admin.html';
+  }
   const filePath = path.normalize(path.join(ROOT_DIR, requestedPath));
   if (!filePath.startsWith(ROOT_DIR)) {
     res.writeHead(403, { 'Content-Type': 'text/plain; charset=utf-8' });
     res.end('403 Forbidden');
+    return;
+  }
+
+  const ext = path.extname(filePath).toLowerCase();
+  const contentType = MIME_TYPES[ext] || 'application/octet-stream';
+
+  if (ext === '.mp4' && req.headers.range) {
+    fs.stat(filePath, (statErr, stats) => {
+      if (statErr) {
+        res.writeHead(statErr.code === 'ENOENT' ? 404 : 500, { 'Content-Type': 'text/plain; charset=utf-8' });
+        res.end(statErr.code === 'ENOENT' ? '404 Not Found' : '500 Internal Server Error');
+        return;
+      }
+      const rangeMatch = /bytes=(\d+)-(\d*)/.exec(req.headers.range);
+      if (!rangeMatch) {
+        res.writeHead(416, { 'Content-Range': `bytes */${stats.size}` });
+        res.end();
+        return;
+      }
+      const start = parseInt(rangeMatch[1], 10);
+      const end = rangeMatch[2] ? Math.min(parseInt(rangeMatch[2], 10), stats.size - 1) : stats.size - 1;
+      if (start >= stats.size || start > end) {
+        res.writeHead(416, { 'Content-Range': `bytes */${stats.size}` });
+        res.end();
+        return;
+      }
+      res.writeHead(206, {
+        'Content-Range': `bytes ${start}-${end}/${stats.size}`,
+        'Accept-Ranges': 'bytes',
+        'Content-Length': end - start + 1,
+        'Content-Type': contentType
+      });
+      fs.createReadStream(filePath, { start, end }).pipe(res);
+    });
     return;
   }
 
@@ -139,8 +218,12 @@ const server = http.createServer(async (req, res) => {
       return;
     }
 
-    const ext = path.extname(filePath).toLowerCase();
-    res.writeHead(200, { 'Content-Type': MIME_TYPES[ext] || 'application/octet-stream' });
+    const headers = { 'Content-Type': contentType };
+    if (ext === '.mp4') {
+      headers['Accept-Ranges'] = 'bytes';
+      headers['Content-Length'] = data.length;
+    }
+    res.writeHead(200, headers);
     res.end(data);
   });
 });

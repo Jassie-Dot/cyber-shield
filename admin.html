@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Admin Media Control — CYBER SHIELD</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .admin-wrap {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 44px 20px 72px;
+    }
+    .admin-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      padding: 26px;
+      box-shadow: var(--shadow-card);
+      margin-bottom: 20px;
+    }
+    .admin-login-box {
+      max-width: 460px;
+      margin: 40px auto;
+    }
+    .admin-status-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+    .admin-stat {
+      padding: 16px 18px;
+      border-radius: var(--radius-md);
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+    }
+    .admin-stat small {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      text-transform: uppercase;
+      color: var(--text-dim);
+      margin-bottom: 6px;
+    }
+    .admin-video-preview {
+      width: 100%;
+      max-height: 360px;
+      border-radius: var(--radius-md);
+      background: #040608;
+      border: 1px solid var(--border);
+      display: block;
+    }
+    .admin-progress-track {
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      overflow: hidden;
+      margin-top: 12px;
+      display: none;
+    }
+    .admin-progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent-primary);
+      transition: width 0.2s ease;
+    }
+    .admin-msg {
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      font-size: 13.5px;
+      margin-top: 14px;
+      display: none;
+    }
+    .admin-msg.show { display: block; }
+    .admin-msg.ok {
+      background: var(--accent-soft);
+      border: 1px solid var(--border-strong);
+      color: var(--text-main);
+    }
+    .admin-msg.err {
+      background: rgba(244, 63, 94, 0.12);
+      border: 1px solid rgba(244, 63, 94, 0.4);
+      color: var(--text-main);
+    }
+    @media (max-width: 720px) {
+      .admin-status-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <nav class="nav" aria-label="Admin Navigation">
+      <a href="index.html" class="logo">
+        <span class="logo-mark" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>
+        </span>
+        <span class="logo-text">CYBER <span>SHIELD</span></span>
+      </a>
+      <div class="nav-actions">
+        <a href="deepfake-detective.html" class="btn btn-ghost btn-sm">View Deepfake Detective</a>
+        <button type="button" id="theme-toggle" class="theme-toggle" aria-label="Toggle color theme"></button>
+      </div>
+    </nav>
+  </header>
+
+  <main class="admin-wrap">
+    <!-- Login View -->
+    <section id="admin-login-section" class="admin-card admin-login-box">
+      <span class="tag tag-amber">Restricted Route</span>
+      <h1 style="font-size: 1.65rem; margin-bottom: 8px;">Admin Media Portal</h1>
+      <p style="font-size: 14px; margin-bottom: 18px;">
+        Sign in with the server <code>ADMIN_PASSWORD</code> to manage the Deepfake Detective simulation video stored in MongoDB.
+      </p>
+
+      <form id="admin-login-form">
+        <label for="admin-password-input" style="display:block; font-size: 13px; font-weight: 600; margin-bottom: 6px;">Admin Password</label>
+        <input
+          type="password"
+          id="admin-password-input"
+          class="text-input"
+          placeholder="Enter admin password"
+          autocomplete="current-password"
+          required
+          style="margin-bottom: 14px;"
+        >
+        <button type="submit" class="btn btn-primary" id="admin-login-btn" style="width: 100%;">Unlock Admin Portal</button>
+      </form>
+
+      <div id="admin-login-msg" class="admin-msg err"></div>
+    </section>
+
+    <!-- Dashboard View -->
+    <section id="admin-dashboard-section" style="display: none;">
+      <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; margin-bottom: 20px;">
+        <div>
+          <span class="eyebrow">Media Management · /admin</span>
+          <h1 style="font-size: clamp(1.6rem, 3vw, 2.2rem); margin-bottom: 4px;">Deepfake Simulation Video Control</h1>
+          <p class="mb-0" style="font-size: 14.5px;">Replace the Family Accident simulation video via MongoDB GridFS upload or an external MP4 URL.</p>
+        </div>
+        <button type="button" class="btn btn-ghost" id="admin-logout-btn">Sign Out</button>
+      </div>
+
+      <div class="admin-status-grid">
+        <div class="admin-stat">
+          <small>MongoDB Atlas Status</small>
+          <div id="admin-mongo-status" style="font-weight: 700; font-size: 14.5px;">Checking…</div>
+        </div>
+        <div class="admin-stat">
+          <small>Active Video Source</small>
+          <div id="admin-video-mode" style="font-weight: 700; font-size: 14.5px;">Checking…</div>
+        </div>
+      </div>
+
+      <!-- Current Video Preview -->
+      <div class="admin-card">
+        <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; margin-bottom: 12px;">
+          <h2 style="font-size: 1.15rem; margin-bottom: 0;">Live Simulation Video Preview</h2>
+          <button type="button" class="btn btn-secondary btn-sm" id="admin-reset-btn">Reset to Built-in Video</button>
+        </div>
+        <video id="admin-preview-video" class="admin-video-preview" controls playsinline preload="metadata"></video>
+        <p id="admin-preview-meta" class="mb-0" style="font-size: 12.5px; color: var(--text-muted); margin-top: 10px;"></p>
+      </div>
+
+      <!-- Option A: Upload MP4 to MongoDB GridFS -->
+      <div class="admin-card">
+        <span class="tag tag-emerald">Option 1 · Stored in MongoDB GridFS</span>
+        <h2 style="font-size: 1.2rem; margin-bottom: 6px;">Upload Replacement MP4 File</h2>
+        <p style="font-size: 14px; margin-bottom: 14px;">
+          Uploads in 1.5 MB chunks so larger MP4 videos (up to 40 MB) work reliably on both local Node and Vercel Serverless Functions.
+        </p>
+
+        <form id="admin-upload-form">
+          <input
+            type="file"
+            id="admin-video-file"
+            accept="video/mp4,.mp4"
+            class="text-input"
+            style="padding: 10px; margin-bottom: 12px;"
+            required
+          >
+          <button type="submit" class="btn btn-primary" id="admin-upload-btn">Upload &amp; Replace Video</button>
+        </form>
+
+        <div class="admin-progress-track" id="admin-upload-progress-track">
+          <div class="admin-progress-fill" id="admin-upload-progress-fill"></div>
+        </div>
+        <div id="admin-upload-msg" class="admin-msg"></div>
+      </div>
+
+      <!-- Option B: External MP4 URL -->
+      <div class="admin-card">
+        <span class="tag tag-amber">Option 2 · External Hosted URL</span>
+        <h2 style="font-size: 1.2rem; margin-bottom: 6px;">Use External MP4 Link</h2>
+        <p style="font-size: 14px; margin-bottom: 14px;">
+          Alternatively, save a direct <code>https://...</code> MP4 URL in MongoDB if your video is hosted on cloud object storage or CDN.
+        </p>
+
+        <form id="admin-url-form" style="display:flex; flex-wrap:wrap; gap:10px;">
+          <input
+            type="url"
+            id="admin-external-url"
+            class="text-input"
+            placeholder="https://example.com/path/to/video.mp4"
+            style="flex: 1 1 280px;"
+            required
+          >
+          <button type="submit" class="btn btn-primary" id="admin-url-btn">Save Video URL</button>
+        </form>
+        <div id="admin-url-msg" class="admin-msg"></div>
+      </div>
+    </section>
+  </main>
+
+  <script src="js/main.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>

@@ -1,15 +1,17 @@
 /**
- * CYBER SHIELD — Heuristic Suspicious URL & Anatomy Checker
+ * CYBER SHIELD — Google Safe Browsing API & Heuristic URL Anatomy Checker
  */
 
 document.addEventListener('DOMContentLoaded', () => {
   const form = document.getElementById('url-form');
   const input = document.getElementById('url-input');
   const clearBtn = document.getElementById('url-clear');
+  const submitBtn = document.getElementById('url-submit-btn');
   const resultsBox = document.getElementById('url-results');
   const badge = document.getElementById('url-verdict-badge');
   const title = document.getElementById('url-verdict-title');
   const summary = document.getElementById('url-verdict-summary');
+  const sbStatusBox = document.getElementById('url-sb-status');
   const anatomyBox = document.getElementById('url-anatomy');
   const findingsList = document.getElementById('url-findings-list');
 
@@ -23,16 +25,27 @@ document.addEventListener('DOMContentLoaded', () => {
   const SUSPICIOUS_TLDS = ['.xyz', '.top', '.club', '.work', '.click', '.tk', '.ml', '.ga', '.cf'];
   const PHISHING_KEYWORDS = ['login', 'verify', 'kyc', 'update', 'secure', 'banking', 'reward', 'claim', 'free'];
 
+  const THREAT_LABELS = {
+    SOCIAL_ENGINEERING: 'Phishing / Social Engineering',
+    MALWARE: 'Malware Distribution',
+    UNWANTED_SOFTWARE: 'Unwanted Software',
+    POTENTIALLY_HARMFUL_APPLICATION: 'Potentially Harmful App'
+  };
+
+  let activeRequestSeq = 0;
+
   document.querySelectorAll('.url-sample').forEach((btn) => {
     btn.addEventListener('click', () => {
-      input.value = btn.getAttribute('data-url');
+      input.value = btn.getAttribute('data-url') || '';
       analyzeUrl(input.value);
     });
   });
 
   clearBtn?.addEventListener('click', () => {
+    activeRequestSeq += 1;
     input.value = '';
     resultsBox.classList.remove('show');
+    if (sbStatusBox) sbStatusBox.style.display = 'none';
     input.focus();
   });
 
@@ -41,10 +54,25 @@ document.addEventListener('DOMContentLoaded', () => {
     analyzeUrl(input.value);
   });
 
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
   function badgeForLevel(level) {
     if (level === 'danger') return '<span class="tag tag-danger" style="margin-bottom:0; flex-shrink:0;">Critical</span>';
     if (level === 'warning') return '<span class="tag tag-amber" style="margin-bottom:0; flex-shrink:0;">Caution</span>';
     return '<span class="tag tag-success" style="margin-bottom:0; flex-shrink:0;">Pass</span>';
+  }
+
+  function renderFindings(findings) {
+    findingsList.innerHTML = findings.map((f) => `
+      <div class="url-finding">${badgeForLevel(f.level)}<span>${escapeHtml(f.text)}</span></div>
+    `).join('');
   }
 
   function renderAnatomy(parsed) {
@@ -64,17 +92,161 @@ document.addEventListener('DOMContentLoaded', () => {
 
     anatomyBox.style.display = 'flex';
     anatomyBox.innerHTML = `
-      <div class="anatomy-part"><small>Protocol</small><span>${parsed.protocol.replace(':', '')}</span></div>
-      <div class="anatomy-part"><small>Subdomain</small><span>${subdomain}</span></div>
-      <div class="anatomy-part" style="border-color: var(--border-strong);"><small>True Root Domain</small><strong style="color: var(--accent-bright);">${rootDomain}</strong></div>
-      <div class="anatomy-part"><small>Path</small><span>${parsed.pathname || '/'}</span></div>
+      <div class="anatomy-part"><small>Protocol</small><span>${escapeHtml(parsed.protocol.replace(':', ''))}</span></div>
+      <div class="anatomy-part"><small>Subdomain</small><span>${escapeHtml(subdomain)}</span></div>
+      <div class="anatomy-part" style="border-color: var(--border-strong);"><small>True Root Domain</small><strong style="color: var(--accent-bright);">${escapeHtml(rootDomain)}</strong></div>
+      <div class="anatomy-part"><small>Path</small><span>${escapeHtml(parsed.pathname || '/')}</span></div>
     `;
   }
 
+  function setHeuristicVerdict(riskPoints) {
+    if (riskPoints >= 4) {
+      badge.className = 'tag tag-danger';
+      badge.textContent = 'High-Risk Characteristics';
+      title.textContent = 'High-risk phishing signals detected';
+      summary.textContent = 'Do not enter passwords, OTPs, or payment details on this link without independent verification.';
+    } else if (riskPoints >= 2) {
+      badge.className = 'tag tag-amber';
+      badge.textContent = 'Potentially Suspicious';
+      title.textContent = 'Warning signs detected in URL';
+      summary.textContent = 'Inspect the true root domain highlighted above and verify the sender before opening.';
+    } else {
+      badge.className = 'tag tag-success';
+      badge.textContent = 'Low Heuristic Risk';
+      title.textContent = 'No obvious heuristic red flags';
+      summary.textContent = 'Structure appears normal, though you should always confirm domain spelling and message origin.';
+    }
+  }
+
+  function renderSafeBrowsingBanner(state) {
+    if (!sbStatusBox) return;
+    sbStatusBox.style.display = 'block';
+
+    if (state.loading) {
+      sbStatusBox.style.borderColor = 'var(--border)';
+      sbStatusBox.innerHTML = `
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;">
+          <strong style="font-size:13.5px; color: var(--text-main);">Google Safe Browsing API</strong>
+          <span class="tag tag-amber" style="margin-bottom:0;">Checking Threat Feed…</span>
+        </div>
+        <p class="mb-0" style="font-size:13px; color:var(--text-muted); margin-top:4px;">Querying Google Safe Browsing v4 for known phishing, malware, and unwanted software threats.</p>
+      `;
+      return;
+    }
+
+    if (state.safe === false) {
+      const threatNames = (state.matches || [])
+        .map((m) => THREAT_LABELS[m.threatType] || m.threatType)
+        .join(', ');
+      sbStatusBox.style.borderColor = 'rgba(244, 63, 94, 0.45)';
+      sbStatusBox.innerHTML = `
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;">
+          <strong style="font-size:13.5px; color: var(--text-main);">Google Safe Browsing API</strong>
+          <span class="tag tag-danger" style="margin-bottom:0;">Threat Match Found</span>
+        </div>
+        <p class="mb-0" style="font-size:13px; color:var(--text-main); margin-top:4px;">
+          Flagged as unsafe: <strong>${escapeHtml(threatNames || 'Dangerous URL')}</strong>. Do not open this link or enter any credentials.
+        </p>
+      `;
+      return;
+    }
+
+    if (state.safe === true) {
+      sbStatusBox.style.borderColor = 'var(--border-strong)';
+      sbStatusBox.innerHTML = `
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;">
+          <strong style="font-size:13.5px; color: var(--text-main);">Google Safe Browsing API</strong>
+          <span class="tag tag-success" style="margin-bottom:0;">No Listed Threats</span>
+        </div>
+        <p class="mb-0" style="font-size:13px; color:var(--text-muted); margin-top:4px;">
+          Not currently flagged in Google Safe Browsing. Brand-new phishing URLs can appear before blocklists update, so review the heuristic checks below.
+        </p>
+      `;
+      return;
+    }
+
+    sbStatusBox.style.borderColor = 'rgba(245, 158, 11, 0.35)';
+    sbStatusBox.innerHTML = `
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;">
+        <strong style="font-size:13.5px; color: var(--text-main);">Google Safe Browsing API</strong>
+        <span class="tag tag-amber" style="margin-bottom:0;">${state.configured === false ? 'API Key Not Configured' : 'Lookup Unavailable'}</span>
+      </div>
+      <p class="mb-0" style="font-size:13px; color:var(--text-muted); margin-top:4px;">
+        ${escapeHtml(state.message || state.error || 'Could not reach the Safe Browsing endpoint. Showing local heuristic inspection.')}
+      </p>
+    `;
+  }
+
+  async function querySafeBrowsing(url, requestSeq, baseFindings, riskPoints) {
+    if (submitBtn) submitBtn.disabled = true;
+    renderSafeBrowsingBanner({ loading: true });
+
+    try {
+      const response = await fetch('/api/safe-browsing', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ url })
+      });
+      const data = await response.json().catch(() => ({}));
+      if (requestSeq !== activeRequestSeq) return;
+
+      if (!response.ok) {
+        renderSafeBrowsingBanner({
+          configured: true,
+          error: data.error || `Safe Browsing endpoint returned HTTP ${response.status}`
+        });
+        return;
+      }
+
+      renderSafeBrowsingBanner(data);
+
+      if (data.safe === false) {
+        const threatTypes = (data.matches || [])
+          .map((m) => THREAT_LABELS[m.threatType] || m.threatType)
+          .join(', ');
+        badge.className = 'tag tag-danger';
+        badge.textContent = 'Flagged by Google Safe Browsing';
+        title.textContent = 'Confirmed dangerous link detected';
+        summary.textContent = 'Google Safe Browsing flagged this URL as unsafe. Close it immediately and never enter passwords, OTPs, or payment details.';
+
+        const updatedFindings = [
+          {
+            level: 'danger',
+            text: `Google Safe Browsing API flagged this URL (${threatTypes || 'Unsafe Site'}).`
+          },
+          ...baseFindings
+        ];
+        renderFindings(updatedFindings);
+      } else if (data.safe === true) {
+        const updatedFindings = [
+          {
+            level: 'ok',
+            text: 'Google Safe Browsing API found no active threat matches for this URL.'
+          },
+          ...baseFindings
+        ];
+        renderFindings(updatedFindings);
+        setHeuristicVerdict(riskPoints);
+      }
+    } catch {
+      if (requestSeq !== activeRequestSeq) return;
+      renderSafeBrowsingBanner({
+        configured: true,
+        error: 'Network error while contacting /api/safe-browsing. Local heuristic results are shown below.'
+      });
+    } finally {
+      if (requestSeq === activeRequestSeq && submitBtn) {
+        submitBtn.disabled = false;
+      }
+    }
+  }
+
   function analyzeUrl(rawUrl) {
+    const requestSeq = ++activeRequestSeq;
     const trimmed = rawUrl.trim();
     if (!trimmed) {
       resultsBox.classList.add('show');
+      if (sbStatusBox) sbStatusBox.style.display = 'none';
       anatomyBox.style.display = 'none';
       badge.className = 'tag tag-amber';
       badge.textContent = 'Input Required';
@@ -88,13 +260,17 @@ document.addEventListener('DOMContentLoaded', () => {
     let parsed;
     try {
       parsed = new URL(normalized);
+      if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
+        throw new Error('Unsupported protocol');
+      }
     } catch {
       resultsBox.classList.add('show');
+      if (sbStatusBox) sbStatusBox.style.display = 'none';
       anatomyBox.style.display = 'none';
       badge.className = 'tag tag-danger';
       badge.textContent = 'Malformed URL';
       title.textContent = 'Could not parse this web address';
-      summary.textContent = 'Check for typos or malformed characters in the URL.';
+      summary.textContent = 'Enter a valid http:// or https:// web address without malformed characters.';
       findingsList.innerHTML = '';
       return;
     }
@@ -154,25 +330,8 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     resultsBox.classList.add('show');
-    if (riskPoints >= 4) {
-      badge.className = 'tag tag-danger';
-      badge.textContent = 'High-Risk Characteristics';
-      title.textContent = 'High-risk phishing signals detected';
-      summary.textContent = 'Do not enter passwords, OTPs, or payment details on this link without independent verification.';
-    } else if (riskPoints >= 2) {
-      badge.className = 'tag tag-amber';
-      badge.textContent = 'Potentially Suspicious';
-      title.textContent = 'Warning signs detected in URL';
-      summary.textContent = 'Inspect the true root domain highlighted above and verify the sender before opening.';
-    } else {
-      badge.className = 'tag tag-success';
-      badge.textContent = 'Low Heuristic Risk';
-      title.textContent = 'No obvious heuristic red flags';
-      summary.textContent = 'Structure appears normal, though you should always confirm domain spelling and message origin.';
-    }
-
-    findingsList.innerHTML = findings.map((f) => `
-      <div class="url-finding">${badgeForLevel(f.level)}<span>${f.text}</span></div>
-    `).join('');
+    setHeuristicVerdict(riskPoints);
+    renderFindings(findings);
+    querySafeBrowsing(parsed.href, requestSeq, findings, riskPoints);
   }
 });
